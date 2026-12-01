@@ -8,6 +8,12 @@ on:
 permissions:
   contents: read
 
+# Main pushes share one group so a run's build and deploy finish before the next run starts;
+# otherwise an older build could deploy after a newer one.
+concurrency:
+  group: ${{ github.event_name == 'push' && 'pages' || format('pr-{0}', github.ref) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -43,9 +49,6 @@ jobs:
     permissions:
       pages: write
       id-token: write
-    concurrency:
-      group: "pages"
-      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
